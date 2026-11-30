@@ -1,9 +1,22 @@
 import numpy as np
 
+def delete_parent_nuc_col(sample_response_array, parent_idx):
+    '''
+    :param sample_response_array: 2D numpy array or nested list of activation responses,
+    where the rows correspond to the different samples or irradiation conditions, and the columns 
+    correspond to the different daughter nuclides
+    :param parent_idx (int): zero-based index corresponding to column containing data from parent nuclide
+    '''
+    sample_response_array = np.delete(np.asarray(sample_response_array),
+                                      parent_idx,
+                                      axis=1)
+    return sample_response_array
+
 
 def prep_arrays_for_measures(parent_nuc, child_nucs,
                              predicted_sample_response_array,
-                             true_sample_response_array):
+                             true_sample_response_array,
+                             delete_parent_nuc=True):
     '''
     Takes input arrays of activation responses and removes entries containing
     the original parent nuclide. Also calculates a sum of the responses across
@@ -18,35 +31,38 @@ def prep_arrays_for_measures(parent_nuc, child_nucs,
     :param true_sample_response_array: 2D numpy array or nested list of ground-truth activation responses,
     where the rows correspond to the different samples or irradiation conditions, and the columns 
     correspond to the different daughter nuclides
+    :param delete_parent_nuc (bool): Specify whether column with parent nuclide data should be deleted
     '''
     parent_idx = list(child_nucs).index(parent_nuc)
     sample_response_arrays = {
         'predicted': np.asarray(predicted_sample_response_array),
         'true': np.asarray(true_sample_response_array)
     }
-    response_sum_p_removed = {}
-    rel_sample_responses_p_removed = {}
+    response_sum = {}
+    rel_sample_responses = {}
     for case in sample_response_arrays.keys():
-        sample_response_array_p_removed = np.delete(
-            sample_response_arrays[case], parent_idx, axis=1)
-        response_sum_p_removed[case] = np.sum(sample_response_array_p_removed,
+        if delete_parent_nuc is True:
+            sample_response_array = delete_parent_nuc_col(sample_response_array, parent_idx)
+        else:
+            sample_response_array = sample_response_arrays[case]
+        response_sum[case] = np.sum(sample_response_array,
                                               axis=1)
-        rel_sample_responses_p_removed[case] = np.divide(
-            sample_response_array_p_removed,
-            response_sum_p_removed[case].reshape(-1, 1),
-            out=np.full_like(sample_response_array_p_removed, np.nan),
-            where=response_sum_p_removed[case].reshape(-1, 1) != 0)
+        rel_sample_responses[case] = np.divide(
+            sample_response_array,
+            response_sum[case].reshape(-1, 1),
+            out=np.full_like(sample_response_array, np.nan),
+            where=response_sum[case].reshape(-1, 1) != 0)
 
-    return response_sum_p_removed, rel_sample_responses_p_removed
+    return response_sum, rel_sample_responses
 
 
-def make_child_sum_ratio(predicted_response_sum_p_removed,
-                         true_response_sum_p_removed):
-    child_sum_ratio = np.divide(predicted_response_sum_p_removed,
-                                true_response_sum_p_removed,
+def make_child_sum_ratio(predicted_response_sum,
+                         true_response_sum):
+    child_sum_ratio = np.divide(predicted_response_sum,
+                                true_response_sum,
                                 out=np.full_like(
-                                    predicted_response_sum_p_removed, np.nan),
-                                where=true_response_sum_p_removed != 0)
+                                    predicted_response_sum, np.nan),
+                                where=true_response_sum != 0)
     return child_sum_ratio
 
 
@@ -56,14 +72,14 @@ def make_norm_abs_diff(diff_test_ref):
     return norm_abs_diff
 
 
-def make_cosine_similarity(predicted_sample_responses_p_removed,
-                           true_sample_responses_p_removed):
+def make_cosine_similarity(predicted_sample_responses,
+                           true_sample_responses):
     denominator = (
-        np.linalg.norm(predicted_sample_responses_p_removed, axis=1) *
-        np.linalg.norm(true_sample_responses_p_removed, axis=1))
+        np.linalg.norm(predicted_sample_responses, axis=1) *
+        np.linalg.norm(true_sample_responses, axis=1))
 
-    cosine_similarity = np.divide(np.sum(predicted_sample_responses_p_removed *
-                                         true_sample_responses_p_removed,
+    cosine_similarity = np.divide(np.sum(predicted_sample_responses *
+                                         true_sample_responses,
                                          axis=1),
                                   denominator,
                                   out=np.full_like(denominator, np.nan),
@@ -71,34 +87,32 @@ def make_cosine_similarity(predicted_sample_responses_p_removed,
     return cosine_similarity
 
 
-def make_norm_rel_diff(diff_test_ref, true_sample_responses_p_removed):
+def make_norm_rel_diff(diff_test_ref, true_sample_responses):
     norm_rel_diff = np.sqrt(
         np.nansum(np.divide(diff_test_ref,
-                            true_sample_responses_p_removed,
+                            true_sample_responses,
                             out=np.full_like(diff_test_ref, np.nan),
-                            where=true_sample_responses_p_removed != 0)**2,
+                            where=true_sample_responses != 0)**2,
                   axis=1))
     return norm_rel_diff
 
 
-def create_error_measures(response_sum_p_removed,
-                          rel_sample_responses_p_removed):
+def create_error_measures(response_sum, rel_sample_responses):
     '''
     Formulate different measures of error between predicted
     and ground-truth datasets.
     '''
     err_measures = {}
 
-    diff_test_ref = rel_sample_responses_p_removed[
-        'predicted'] - rel_sample_responses_p_removed['true']
+    diff_test_ref = rel_sample_responses['predicted'] - rel_sample_responses[
+        'true']
 
     err_measures['child_sum_ratio'] = make_child_sum_ratio(
-        response_sum_p_removed['predicted'], response_sum_p_removed['true'])
+        response_sum['predicted'], response_sum['true'])
     err_measures['norm_abs_diff'] = make_norm_abs_diff(diff_test_ref)
     err_measures['cosine_similarity'] = make_cosine_similarity(
-        rel_sample_responses_p_removed['predicted'],
-        rel_sample_responses_p_removed['true'])
+        rel_sample_responses['predicted'], rel_sample_responses['true'])
     err_measures['norm_rel_diff'] = make_norm_rel_diff(
-        diff_test_ref, rel_sample_responses_p_removed['true'])
+        diff_test_ref, rel_sample_responses['true'])
 
     return err_measures
