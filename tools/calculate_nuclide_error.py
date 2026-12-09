@@ -44,8 +44,17 @@ def prep_arrays_for_measures(parent_nuc,
 
     return response_sum, rel_sample_responses
 
+
 def make_child_ratio_vectors(predicted_sample_responses,
                              true_sample_responses):
+    '''
+    Calculates, for each sample and each child nuclide, the ratio between the predicted
+    response value and the reference response value. The ideal value of this metric is 1.
+    :param predicted_sample_responses: numpy array of shape (len(samples) x len(child nuclides))
+    for prediction dataset
+    :param true_sample_responses: numpy array of shape (len(samples) x len(child_nuclides)) for
+    reference dataset
+    '''
     child_ratio_vectors = np.divide(predicted_sample_responses,
                                     true_sample_responses,
                                     out=np.full_like(
@@ -55,6 +64,14 @@ def make_child_ratio_vectors(predicted_sample_responses,
 
 
 def make_child_sum_ratio(predicted_response_sum, true_response_sum):
+    '''
+    Calculates for each sample the ratio between the sum of all predicted child nuclides
+    and the sum of all reference child nuclides. The ideal value of this metric is 1.
+    :param predicted_response_sum: numpy array of shape (len(samples),) containing the sums
+    over all predicted child nuclides
+    :param true_response_sum: numpy array of shape (len(samples),) containing the sums
+    over all reference child nuclides  
+    '''
     child_sum_ratio = np.divide(predicted_response_sum,
                                 true_response_sum,
                                 out=np.full_like(predicted_response_sum,
@@ -64,12 +81,25 @@ def make_child_sum_ratio(predicted_response_sum, true_response_sum):
 
 
 def make_norm_abs_diff(abs_diff_vectors):
-
+    '''
+    Calculates the magnitude (over the child nuclides) of the difference between the predicted and true datasets.
+    The ideal value of this metric is 0.
+    :param abs_diff_vectors: numpy array of shape (len(samples) x len(child_nuclides)) containing
+    the differences between the predicted and reference responses
+    '''
     norm_abs_diff = np.linalg.norm(abs_diff_vectors, axis=1)
     return norm_abs_diff
 
 
 def make_cosine_similarity(predicted_sample_responses, true_sample_responses):
+    '''
+    Calculates (a ⋅ b) / (||a|| * ||b||), where a and b are the prediction and
+    reference datasets. The ideal value of this metric is 1.
+    :param predicted_sample_responses: numpy array of shape (len(samples) x len(child nuclides))
+    for prediction dataset
+    :param true_sample_responses: numpy array of shape (len(samples) x len(child_nuclides)) for
+    reference dataset
+    '''
     denominator = (np.linalg.norm(predicted_sample_responses, axis=1) *
                    np.linalg.norm(true_sample_responses, axis=1))
 
@@ -82,6 +112,14 @@ def make_cosine_similarity(predicted_sample_responses, true_sample_responses):
     return cosine_similarity
 
 def make_rel_diff_vectors(abs_diff_vectors, true_sample_responses):
+    '''
+    Calculates, for each sample and child nuclide, the ratio of the difference between the predicted
+    and reference values, to the reference values. The ideal result of this metric is 0.
+    :param abs_diff_vectors: numpy array of shape (len(samples) x len(child_nuclides)) containing
+    the differences between the predicted and reference responses
+    :param true_sample_responses: numpy array of shape (len(samples) x len(child_nuclides)) for
+    reference dataset
+    '''
     rel_diff_vectors = np.divide(abs_diff_vectors,
                                  true_sample_responses,
                                  out=np.full_like(abs_diff_vectors, np.nan),
@@ -90,6 +128,10 @@ def make_rel_diff_vectors(abs_diff_vectors, true_sample_responses):
 
 
 def make_norm_rel_diff(rel_diff_vectors):
+    '''
+    Calculates the magnitude (over the child nuclides) of the ratio of the difference between the
+    predicted and reference datasets, to the reference dataset.
+    '''
     norm_rel_diff = np.sqrt(np.nansum((rel_diff_vectors)**2, axis=1))
     return norm_rel_diff
 
