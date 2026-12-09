@@ -9,6 +9,7 @@ from calculate_nuclide_error import (
     make_cosine_similarity,
     make_rel_diff_vectors,
     make_norm_rel_diff,
+    make_abs_diff_cos_errors,
     create_error_measures
 )
 
@@ -254,6 +255,31 @@ def test_make_norm_rel_diff(rel_diff_vectors):
         equal_nan=True
     )
 
+def test_make_norm_abs_diff_cos_error(abs_diff_vectors, data_prepared_for_measures):
+    _, rel_responses = data_prepared_for_measures
+
+    cosine_similarity = make_cosine_similarity(
+        rel_responses['predicted'],
+        rel_responses['true']
+    )
+
+    abs_diff_cos_errors = make_abs_diff_cos_errors(
+        abs_diff_vectors,
+        cosine_similarity
+    )
+
+    expected_abs_diff_cos_errors = np.array([
+        [0.75 / 0.316227766, -0.75 / 0.316227766],
+        [np.nan, np.nan],
+        [np.nan, np.nan]
+    ])
+
+    np.testing.assert_allclose(
+        abs_diff_cos_errors,
+        expected_abs_diff_cos_errors,
+        equal_nan=True
+    )
+
 
 def test_create_error_measures(data_prepared_for_measures):
     response_sum, rel_responses = data_prepared_for_measures
@@ -278,6 +304,12 @@ def test_create_error_measures(data_prepared_for_measures):
     expected_rel_diff_vectors = np.array([
         [3.0, -1.0],
         [-1.0, np.nan],
+        [np.nan, np.nan]
+    ])
+    
+    expected_abs_diff_cos_errors = np.array([
+        [0.75 / 0.316227766, -0.75 / 0.316227766],
+        [np.nan, np.nan],
         [np.nan, np.nan]
     ])
 
@@ -327,5 +359,12 @@ def test_create_error_measures(data_prepared_for_measures):
     np.testing.assert_allclose(
         err_measures['norm_rel_diff'],
         [np.sqrt(10.0), 1.0, 0.0],
+        equal_nan=True
+    )
+        
+    # abs_diff_cos_errors
+    np.testing.assert_allclose(
+        err_measures['abs_diff_cos_errors'],
+        expected_abs_diff_cos_errors,
         equal_nan=True
     )
