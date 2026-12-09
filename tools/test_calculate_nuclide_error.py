@@ -255,7 +255,7 @@ def test_make_norm_rel_diff(rel_diff_vectors):
         equal_nan=True
     )
 
-def test_make_norm_abs_diff_cos_error(abs_diff_vectors, data_prepared_for_measures):
+def test_make_abs_diff_cos_errors(abs_diff_vectors, data_prepared_for_measures):
     _, rel_responses = data_prepared_for_measures
 
     cosine_similarity = make_cosine_similarity(
