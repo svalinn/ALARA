@@ -135,6 +135,17 @@ def make_norm_rel_diff(rel_diff_vectors):
     norm_rel_diff = np.sqrt(np.nansum((rel_diff_vectors)**2, axis=1))
     return norm_rel_diff
 
+def make_abs_diff_cos_errors(abs_diff_vectors, cosine_similarity):
+    '''
+    Calculates the ratio of the difference between the predicted and reference datasets,
+    to the cosine similarity. Functions as a cosine correction. The ideal value of this
+    metric is 0. 
+    '''
+    abs_diff_cos_errors = np.divide(abs_diff_vectors, 
+                                        cosine_similarity.reshape(-1,1), 
+                                        out=np.full_like(abs_diff_vectors, np.nan),
+                                        where=cosine_similarity.reshape(-1,1) != 0)
+    return abs_diff_cos_errors
 
 def create_error_measures(response_sum, rel_sample_responses):
     '''
@@ -157,5 +168,6 @@ def create_error_measures(response_sum, rel_sample_responses):
         abs_diff_vectors, rel_sample_responses['true'])
     err_measures['norm_rel_diff'] = make_norm_rel_diff(
         err_measures['rel_diff_vectors'])
+    err_measures['abs_diff_cos_errors'] = make_abs_diff_cos_errors(abs_diff_vectors, err_measures['cosine_similarity'])
 
     return err_measures
