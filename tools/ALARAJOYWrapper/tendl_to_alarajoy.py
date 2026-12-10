@@ -848,11 +848,11 @@ def main():
                 f'following nuclides: {unresr_err_cases}'
             )
 
-    # Handle gas total production cross-sections, per user specifications
-    if args.gas_totals:
-        gas_filtered = subtract_gas_from_totals(all_rxns)
-    else:
-        gas_filtered = remove_gas_total_rxns(all_rxns)
+    # Handle gas total production cross-sections, per user specifications    
+    gas_filtered = (
+        subtract_gas_from_totals(all_rxns)
+        if args.gas_totals else remove_gas_total_rxns(all_rxns)
+    )
 
     if args.amalgamate:
         gas_filtered = combine_daughter_pathways(gas_filtered, nGroups)
