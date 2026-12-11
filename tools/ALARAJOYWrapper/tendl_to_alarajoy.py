@@ -91,6 +91,15 @@ def make_argparser():
             argument.
         ''')
     )
+    parser.add_argument(
+        '--gas_totals', '-X', action='store_false',
+        help=('''
+            Option to remove all gas total reactions (MTs 203-207). If not
+            flagged, individual gas reaction pathways will be subtracted from
+            these totals. If flagged, the (n,X[gas]) reactions will be removed
+            entirely.
+        ''')
+    )
     return parser
 
 def configure_logging(redirect_warnings=False):
@@ -479,8 +488,7 @@ def subtract_gas_from_totals(all_rxns):
     """
     For any reaction that produces a gas daughter, subtract the individual
         cross-sections from the list of total gas production cross sections
-        corresponding to MT = 203-207. Optional method to be called within
-        gas_handling().
+        corresponding to MT = 203-207.
 
     Arguments:
         all_rxns (collections.defaultdict): Hierarchical dictionary keyed by
@@ -513,6 +521,40 @@ def subtract_gas_from_totals(all_rxns):
                         all_rxns[parent][gKZA][gMT]['xsections'] -= (
                             all_rxns[parent][gKZA][gRxn]['xsections']
                         )
+
+    return all_rxns
+
+def remove_gas_total_rxns(all_rxns):
+    """
+    Remove all reactions whose MT corresponds the total production of light
+        gas daughters (MTs 203-207). Alternative option to the default
+        `subtract_gas_from_totals()`, instantiated by `args.gas_totals`.
+
+    Arguments:
+        all_rxns (collections.defaultdict): Hierarchical dictionary keyed by
+            parent nuclides to store all reaction data, with structured as:
+            {parent:
+                {daughter:
+                    {MT:
+                        {
+                            'emitted': (str of emitted particles)
+                            'xsections': (array of groupwise XS)
+                        }
+                    }
+                }    
+            }
+    
+    Returns:
+        all_rxns (collections.defaultdict): Modified version of `all_rxns`
+            without any gas total reactions (MTs 203-207).
+    """
+
+    gas_total_mts = set(rxd.GAS_DF['total_mt'].to_numpy(dtype=str))
+    for parent in all_rxns:
+        for daughter in all_rxns[parent]:
+            rxns = all_rxns[parent][daughter]
+            for rxn in set(rxns) & gas_total_mts:
+                del rxns[rxn]
 
     return all_rxns
 
@@ -805,8 +847,11 @@ def main():
                 f'following nuclides: {unresr_err_cases}'
             )
 
-    # Handle gas total production cross-sections, per user specifications
-    gas_filtered = subtract_gas_from_totals(all_rxns)
+    # Handle gas total production cross-sections, per user specifications    
+    gas_filtered = (
+        subtract_gas_from_totals(all_rxns)
+        if args.gas_totals else remove_gas_total_rxns(all_rxns)
+    )
 
     if args.amalgamate:
         gas_filtered = combine_daughter_pathways(gas_filtered, nGroups)
