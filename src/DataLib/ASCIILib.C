@@ -9,6 +9,7 @@
 #include "ASCIILib.h"
 
 #include "DataLib/ALARALib.h"
+#include "alara.h"
 
 /****************************
  ********* Service **********
@@ -109,7 +110,11 @@ void ASCIILib::trans2merge()
 	emittedEnd = strchr(emitted[rxnNum],' ');
 	if (emittedEnd != NULL)
 	  *emittedEnd = '\0';
-	
+
+	/* optionally discard X reactions */
+	if (!gasTotals && strcmp(emitted[rxnNum], "x") == 0)
+		continue;
+
 	/* compare it to each of the previous unique reactions */
 	for (unique=0;unique<nRxns;unique++)
 	  /* if this reaction product matches a previous product */
@@ -241,7 +246,11 @@ void ASCIILib::merge()
 	emittedEnd = strchr(emitted[rxnNum],' ');
 	if (emittedEnd != NULL)
 	  *emittedEnd = '\0';
-	
+
+	/* optionally discard X reactions */
+	if (!gasTotals && strcmp(emitted[rxnNum], "x") == 0)
+		continue;
+
 	/* compare it to each of the previous unique reactions */
 	for (unique=0;unique<nRxns;unique++)
 	  /* if this reaction product matches a previous product */
