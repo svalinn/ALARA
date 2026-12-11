@@ -549,13 +549,12 @@ def remove_gas_total_rxns(all_rxns):
             without any gas total reactions (MTs 203-207).
     """
 
-    gas_total_mts = rxd.GAS_DF['total_mt'].to_numpy(dtype=str)
+    gas_total_mts = set(rxd.GAS_DF['total_mt'].to_numpy(dtype=str))
     for parent in all_rxns:
         for daughter in all_rxns[parent]:
             rxns = all_rxns[parent][daughter]
-            for rxn in list(rxns):
-                if rxn in gas_total_mts:
-                    del rxns[rxn]
+            for rxn in set(rxns) & gas_total_mts:
+                del rxns[rxn]
 
     return all_rxns
 
