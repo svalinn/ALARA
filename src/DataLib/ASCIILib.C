@@ -111,7 +111,7 @@ void ASCIILib::trans2merge()
 	if (emittedEnd != NULL)
 	  *emittedEnd = '\0';
 
-	/* optionally discard X reactions */
+	/* optionally discard gas total (n, X[gas]) reactions */
 	if (!gasTotals && strcmp(emitted[rxnNum], "x") == 0)
 		continue;
 
@@ -247,7 +247,7 @@ void ASCIILib::merge()
 	if (emittedEnd != NULL)
 	  *emittedEnd = '\0';
 
-	/* optionally discard X reactions */
+	/* optionally discard gas total (n, X[gas]) reactions */
 	if (!gasTotals && strcmp(emitted[rxnNum], "x") == 0)
 		continue;
 
