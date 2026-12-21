@@ -742,7 +742,7 @@ void Mixture::setGammaAttenCoef(int nGroups, ifstream& gAttenData)
 
     }
       
-  delete gammaAttenData;
+  delete[] gammaAttenData;
   
 }
 

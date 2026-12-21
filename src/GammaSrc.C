@@ -27,6 +27,7 @@ GammaSrc::GammaSrc(istream& input, int inGammaType)
   dataLib = NULL;
   gammaAttenCoef = NULL;
   intervalptr = NULL; 
+  integrate_energy = false;
 
   /* get gamma library filename */
   dataLib = DataLib::newLib(libType,input);
@@ -275,7 +276,7 @@ GammaSrc::~GammaSrc()
   /* delete vector pointed to by entry */
 
   delete dataLib;
-  delete grpBnds;
+  delete[] grpBnds;
   delete intervalptr;
 
 }

@@ -68,7 +68,7 @@ Moving to `std::string` removes a whole class of bug. A live example is in §3.
 
 ## 3. Defects found during the assessment (evidence for the value of the change)
 
-All of these are present at `HEAD`:
+Items 1–4 and 7 are fixed on branch `claude/kind-dirac-j6ba71`; item 5 is benign and item 6 remains.
 
 1. **`isoName()` (`src/output.C`) passes the same buffer as `sprintf` destination and `%s`
    source.** That is undefined behavior. With gcc 13 / glibc on Ubuntu 24.04, **every isotope name loses its
@@ -83,6 +83,13 @@ All of these are present at `HEAD`:
    This can change photon-source results.
 5. `ALARALib.C:369–378` passes null pointers to `fwrite` when counts are zero. Minor UB.
 6. Memory leaks are reported in 8 of 13 samples (small, 0.5–2.6 KB).
+7. Once 2–4 were fixed, the sanitizer got further and found two more mismatches:
+   `GammaSrc::~GammaSrc()` uses `delete` on `grpBnds` (`new[]`), and `Volume::deinit()`
+   uses `delete` on `adjConv` (`new[]`).
+
+With these fixes, every sample runs clean under ASan/UBSan except the benign item 5.
+`Volume`'s copy constructor and assignment still copy owning pointers shallowly
+(`intervalptr`, `adjConv`). That is a latent double-free which `std::vector` members would remove.
 
 Items 2–4 are exactly what `std::vector` and member initializers make impossible.
 
@@ -99,14 +106,16 @@ Items 2–4 are exactly what `std::vector` and member initializers make impossib
 * Output **is deterministic** run-to-run on one toolchain (verified), so a locally generated
   golden baseline is usable.
 
-The references were probably generated on a different platform or compiler. The node-count
-and ordering differences may come from defect #4 or similar uninitialized state. Either way,
+The references were probably generated on a different platform or compiler. Fixing defects
+#1–4 and #7 restores the isotope names, but the numeric, node-count and ordering differences
+stay exactly the same. They are **not** caused by those defects. They may be compiler or
+floating-point differences, or tie-breaking in a comparison, and they still need investigating. Either way,
 **a refactor cannot be validated against `output_ref/` as it stands.**
 
 ## 5. Recommended plan
 
 **Phase 0: Safety net (do first, about 1–2 days).**
-- Fix defects §3.1–3.4 in a standalone PR, then regenerate `output_ref/` on a pinned toolchain
+- Fix defects §3.1–3.4 and §3.7 (done on this branch), investigate the remaining reference diffs, then regenerate `output_ref/` on a pinned toolchain
   (e.g. the CI image).
 - Add a `ctest` target that runs `sample/` and compares with a **numeric-tolerance diff**
   (e.g. relative 1e-6). Tree files need exact or order-normalized comparison.

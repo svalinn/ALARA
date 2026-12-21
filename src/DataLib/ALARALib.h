@@ -178,7 +178,7 @@ protected:
       LibIdx(int& nPar,int& nGroups, FILE*&,int&);
       LibIdx(const LibIdx&);
       ~LibIdx()
-	{ delete kza; delete offset; };
+	{ delete[] kza; delete[] offset; };
 
       LibIdx& operator=(const LibIdx&);
 
