@@ -140,6 +140,8 @@ focus on different ways to estimate the biological dose.
 * with 2 zones
 * with 3 and 1 intervals, respectively
 * each zone has a different mixture, including one as `void`
+* the `void` zone is also listed in `skip_zones`, which leaves the results
+  unchanged but exercises that input
 * the mixture defined with elements from the element library
 
 The flux is read from `fluxin` and not scaled, but the first entry is skipped

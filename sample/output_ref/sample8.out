@@ -7,6 +7,7 @@ Starting problem input processing.
 		Set geometry type: rectangular.
 		Reading zone boundaries for Dimension x:
 		Reading the material loading for this problem.
+		Reading the zones to solve/skip for this problem.
 		Opened material library ./data/sampleMatlib
 		Opened element library ./data/myElelib
 		Reading constituent list for Mixture inner_mix with constituents:
