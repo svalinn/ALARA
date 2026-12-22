@@ -59,6 +59,7 @@ Mixture::Mixture(const char *name)
   targetList = NULL;
   outputList = NULL;
   total = NULL;
+  gammaAttenCoef = NULL;
 
   next = NULL;
 }
@@ -91,12 +92,14 @@ Mixture::Mixture(const Mixture &m)
   targetList = NULL;
   outputList = NULL;
   total = NULL;
+  gammaAttenCoef = NULL;
 
   next = NULL;
 }
 
-/** Destructor deletes storage for 'mixName', component list
-    and rootList, but not the interval list.  It then destroys the
+/** Destructor deletes storage for 'mixName', the component and root
+    lists, the interval list head, and the 'outputList', 'total' and
+    'gammaAttenCoef' arrays.  It then destroys the
     rest of the mixture list by deleting 'next'. */
 Mixture::~Mixture()
 { 
@@ -107,6 +110,8 @@ Mixture::~Mixture()
   delete targetList;
   delete volList;
   delete [] outputList;
+  delete [] total;
+  delete [] gammaAttenCoef;
   delete next;
   next = NULL;
 }
@@ -129,7 +134,7 @@ Mixture& Mixture::operator=(const Mixture &m)
   totalDensity = m.totalDensity;
   totalNDensity = m.totalNDensity;
   volFraction = m.volFraction;
-  delete mixName;
+  delete[] mixName;
   mixName = NULL;
   if (m.mixName != NULL)
     {
@@ -155,8 +160,11 @@ Mixture& Mixture::operator=(const Mixture &m)
   nComps = 0;
   outputList = NULL;
   
-  delete total;
+  delete[] total;
   total = NULL;
+
+  delete[] gammaAttenCoef;
+  gammaAttenCoef = NULL;
 
   return *this;
 
@@ -694,7 +702,8 @@ void Mixture::setGammaAttenCoef(int nGroups, ifstream& gAttenData)
     {
       ptr = ptr->next;
 
-      /* create & initialize array */
+      /* create & initialize array, releasing any from a previous call */
+      delete[] ptr->gammaAttenCoef;
       ptr->gammaAttenCoef = new double[nGroups];
       for (gNum=0;gNum<nGroups;ptr->gammaAttenCoef[gNum++]=0) ;
 
