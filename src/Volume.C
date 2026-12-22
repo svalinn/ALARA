@@ -104,34 +104,6 @@ Volume::Volume(double vol, Loading *loadPtr)
 
 }
 
-/** This constructor starts by calling init(), and then copies the
-    'volume', 'norm', 'zonePtr', 'mixPtr', and 'zoneName' from the
-    passed argument. */
-Volume::Volume(const Volume& v)
-{
-  init();
-
-  volume = v.volume;
-  norm = v.norm;
-  intervalptr = v.intervalptr; 
-  zonePtr = v.zonePtr;
-  mixPtr = v.mixPtr;
-  userVol=v.userVol;
-
-  // Need to confirm desired behavior of copy constructor for these variable
-  adjConv=v.adjConv;
-  doseContrib = v.doseContrib;
-  //
-
-  if (v.zoneName != NULL)
-    {
-      zoneName = new char[strlen(v.zoneName)+1];
-      memCheck(zoneName,"Volume::Volume(...) copy constructor: zoneName");
-      strcpy(zoneName,v.zoneName);
-      
-    }
-}
-
 Volume::Volume(Root *rootPtr,topSchedule* top)
 {
   init();
@@ -162,40 +134,6 @@ Volume::~Volume()
   next = NULL;
 }
 
-/** This assignment operator first calls deinit() and init() to
-    reinitialize its storage.  It then behaves similarly to the copy
-    constructor.  Note that 'next' and 'mixNext' are NOT copied, the
-    left hand side object will continue to be part of the same list
-    unless explicitly changed. */
-Volume& Volume::operator=(const Volume& v)
-{
-  if (this == &v)
-    return *this;
-
-  deinit();
-  init();
-
-  volume = v.volume;
-  norm = v.norm;
-  intervalptr = v.intervalptr;
-  zonePtr = v.zonePtr;
-  mixPtr = v.mixPtr;
-  userVol = v.userVol;
-
-  // Need to confirm desired behavior of assignment operator for this variable
-  adjConv = v.adjConv;
-  doseContrib = v.doseContrib;
-  //
-
-  if (v.zoneName != NULL)
-    {
-      zoneName = new char[strlen(v.zoneName)+1];
-      memCheck(zoneName,"Volume::operator=(...) : zoneName");
-      strcpy(zoneName,v.zoneName);
-    }
-
-  return *this;
-}
 
 /****************************
  *********** Input **********
