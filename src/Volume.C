@@ -58,7 +58,7 @@ void Volume::deinit()
   delete[] zoneName; 
   delete fluxHead; 
   delete schedT; 
-  delete adjConv;
+  delete[] adjConv;
   doseContrib.clear();
   delete [] outputList;
 }  

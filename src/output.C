@@ -15,7 +15,8 @@ char* isoName(int kza,char* isoSym)
 {
   char isomer = 'l'+kza%10;
   kza /= 10;
-  sprintf(isoSym,"%s-%d%c",symbol(kza/1000,isoSym),kza%1000,
+  char sym[3];
+  sprintf(isoSym,"%s-%d%c",symbol(kza/1000,sym),kza%1000,
 	  (isomer>'l')?isomer:' ');
 
   return isoSym;
