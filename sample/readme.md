@@ -54,7 +54,7 @@ constituents of each material.
 ## sample4
 
 This sample file adds complexity, and includes:
-* cylindrical geometry
+* spherical geometry
 * consisting of three zones
 * each containing a single interval
 * each of which has a mixture of materials
