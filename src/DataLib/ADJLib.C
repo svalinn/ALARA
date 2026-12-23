@@ -3,9 +3,8 @@
 
 /* open an existing library */
 ADJLib::ADJLib(char* fname,int setType) :
-  ALARALib(fname,setType), totalXSection(0), thalf(0)
+  ALARALib(fname,setType), thalf(0)
 { 
-  totalXSection = NULL;
   E[0] = 0;
   E[1] = 0;
   E[2] = 0;
@@ -29,14 +28,13 @@ ADJLib::ADJLib(char* fname, char* adjLibName) :
   tmpIdx.open(adjointIdxName, ios::out);
 
   offset = 0;
-  daugList = NULL;
 
-  totalXSection = new float[nGroups+1];
+  totalXSection.resize(nGroups+1);
   E[0] = 0;
   E[1] = 0;
   E[2] = 0;
   thalf = 0;
-  xSection = new float[nGroups+1];
+  xSection.resize(nGroups+1);
 
   if (normBinLib != NULL)
     build();
@@ -48,17 +46,21 @@ ADJLib::ADJLib(char* fname, char* adjLibName) :
 
 void ADJLib::copyHead()
 {
-  float *grpBnds, *grpWeights;
+  /* flags in the library that say whether group boundaries and group
+     weights follow (ALARALib::writeHead() writes them as SINT) */
+  int hasGrpBnds, hasGrpWeights;
 
   /* initialize these values for new library */
   offset = 0;
-  nParents = daugList->count();
+  nParents = daugList.size();
 
   /* save place for offset of index */
   offset += fwrite(&offset,SLONG,1,binLib)*SLONG;
 
-  /* save place for number of parents */
-  offset += fwrite(&nParents,SLONG,1,binLib)*SLONG;
+  /* save place for number of parents: an 8-byte slot, of which
+     close() fills in the first SINT bytes */
+  long nParentsSlot = 0;
+  offset += fwrite(&nParentsSlot,SLONG,1,binLib)*SLONG;
 
   /* write number of neutron groups */
   offset += fwrite(&nGroups,SINT,1,binLib)*SINT;
@@ -68,31 +70,27 @@ void ADJLib::copyHead()
   fseek(normBinLib,offset,SEEK_SET);
 
   /* read and write grpBnds flag */
-  fread(&grpBnds,SINT,1,normBinLib);
+  fread(&hasGrpBnds,SINT,1,normBinLib);
   tmpIdx << -1 << "\t" << offset << endl;
-  offset += fwrite(&grpBnds,SINT,1,binLib)*SINT;
+  offset += fwrite(&hasGrpBnds,SINT,1,binLib)*SINT;
   /* read and write grpBnds data */
-  if (grpBnds != NULL)
+  if (hasGrpBnds != 0)
     {
-      grpBnds = new float[nGroups+1];
-      fread(grpBnds,SFLOAT,nGroups+1,normBinLib);
-      offset += fwrite(grpBnds,SFLOAT,nGroups+1,binLib)*SFLOAT;
-      delete grpBnds;
-      grpBnds = NULL;
+      std::vector<float> grpBnds(nGroups+1);
+      fread(grpBnds.data(),SFLOAT,nGroups+1,normBinLib);
+      offset += fwrite(grpBnds.data(),SFLOAT,nGroups+1,binLib)*SFLOAT;
     }
 
   /* read and write grpWeights flag */
-  fread(&grpWeights,SINT,1,normBinLib);
+  fread(&hasGrpWeights,SINT,1,normBinLib);
   tmpIdx << 0 << "\t" << offset << endl;
-  offset += fwrite(&grpWeights,SINT,1,binLib)*SINT;
+  offset += fwrite(&hasGrpWeights,SINT,1,binLib)*SINT;
   /* read and write grpWeights data */
-  if (grpWeights != NULL)
+  if (hasGrpWeights != 0)
     {
-      grpWeights = new float[nGroups];
-      fread(grpWeights,SFLOAT,nGroups,normBinLib);
-      offset += fwrite(grpWeights,SFLOAT,nGroups,binLib)*SFLOAT;
-      delete grpWeights;
-      grpWeights = NULL;
+      std::vector<float> grpWeights(nGroups);
+      fread(grpWeights.data(),SFLOAT,nGroups,normBinLib);
+      offset += fwrite(grpWeights.data(),SFLOAT,nGroups,binLib)*SFLOAT;
     }
 
   debug(4,"Copied header info.");
@@ -135,7 +133,7 @@ void ADJLib::getForwardData(int kza)
 	  fread(emitted,1,emittedLen,normBinLib);
 	  emitted[emittedLen] = '\0';
 	  fread(&numNZGroups,1,SINT,normBinLib);
-	  fread(xSection,SFLOAT,numNZGroups,normBinLib);
+	  fread(xSection.data(),SFLOAT,numNZGroups,normBinLib);
 	  if (strcmp(emitted,"x"))
 	    for (gNum=0;gNum<numNZGroups;gNum++)
 	      totalXSection[gNum] += xSection[gNum];
@@ -146,9 +144,9 @@ void ADJLib::getForwardData(int kza)
 }      
 
 
-void ADJLib::writeData(DaugItem *daug)
+void ADJLib::writeData(int kza, const ParentRxns& parents)
 {
-  int kza, parKza, nRxns;
+  int parKza, nRxns;
   long normOffset;
 
   int checkKza,emittedLen;
@@ -156,8 +154,7 @@ void ADJLib::writeData(DaugItem *daug)
 
   float extraGroup;
 
-  kza = daug->getKza();
-  nRxns = daug->countRxns();
+  nRxns = parents.size();
 
   verbose(2,"Writing entry for %d (%d)",kza,offset);
 
@@ -170,10 +167,14 @@ void ADJLib::writeData(DaugItem *daug)
   offset += fwrite(&nRxns,SINT,1,binLib)*SINT;
   offset += fwrite(&thalf,SFLOAT,1,binLib)*SFLOAT;
   offset += fwrite(E,SFLOAT,3,binLib)*SFLOAT;
-  offset += fwrite(totalXSection,SFLOAT,nGroups+1,binLib)*SFLOAT;
+  offset += fwrite(totalXSection.data(),SFLOAT,nGroups+1,binLib)*SFLOAT;
 
-  while ( (normOffset = daug->getNextReaction(parKza)) )
+  for (ParentRxns::const_iterator rxn = parents.begin();
+       rxn != parents.end(); ++rxn)
     {
+      parKza = rxn->first;
+      normOffset = rxn->second;
+
       fseek(normBinLib,normOffset,SEEK_SET);
       
       fread(&checkKza,SINT,1,normBinLib);
@@ -181,7 +182,7 @@ void ADJLib::writeData(DaugItem *daug)
       fread(emitted,1,emittedLen,normBinLib);
       emitted[emittedLen] = '\0';
       fread(&numNZGroups,SINT,1,normBinLib);
-      fread(xSection,SFLOAT,numNZGroups,normBinLib);
+      fread(xSection.data(),SFLOAT,numNZGroups,normBinLib);
       fread(&extraGroup,SFLOAT,1,normBinLib);
 
       tmpIdx << "\t" << parKza << "\t" << emitted 
@@ -191,7 +192,7 @@ void ADJLib::writeData(DaugItem *daug)
       offset+=fwrite(&emittedLen,SINT,1,binLib)*SINT;
       offset+=fwrite(emitted,1,emittedLen,binLib);
       offset+=fwrite(&numNZGroups,SINT,1,binLib)*SINT;
-      offset+=fwrite(xSection,SFLOAT,numNZGroups,binLib)*SFLOAT;
+      offset+=fwrite(xSection.data(),SFLOAT,numNZGroups,binLib)*SFLOAT;
       offset+=fwrite(&extraGroup,SFLOAT,1,binLib)*SFLOAT;
 
     }
@@ -219,6 +220,8 @@ void ADJLib::build()
   fread(&nParents,SINT,1,normBinLib);
   debug(0,"Number of parents: %d",nParents);
   fread(&nGroups,SINT,1,normBinLib);
+  totalXSection.resize(nGroups+1);
+  xSection.resize(nGroups+1);
   
   fread(&junkInt,SINT,1,normBinLib);
   fread(&junkLong,SLONG,1,normBinLib);
@@ -242,11 +245,9 @@ void ADJLib::build()
 	      fread(emitted,1,emittedLen,normBinLib);
 	      fread(&rxnOffset,SLONG,1,normBinLib);
 
-	      /* save parent/daughter info */
-	      if (daugList == NULL)
-		daugList = new DaugItem(daugKza,parKza,rxnOffset);
-	      else
-		daugList->add(daugKza,parKza,rxnOffset);
+	      /* save parent/daughter info, keeping only the first
+		 reaction from each parent to each daughter */
+	      daugList[daugKza].insert(ParentRxns::value_type(parKza,rxnOffset));
 	    }
 	}
     }
@@ -254,15 +255,10 @@ void ADJLib::build()
   /* copy binary file header: group boundaries and weights */
   copyHead();
   
-  /* scroll through list of possible daughters */
-  DaugItem *ptr = daugList;
-  while (ptr != NULL)
-    {
-      /* write the reaction list for each daughter */
-      writeData(ptr);
-      /* get next daughter */
-      ptr = ptr->advance();
-    }
+  /* write the reaction list for each possible daughter */
+  for (std::map<int,ParentRxns>::const_iterator daug = daugList.begin();
+       daug != daugList.end(); ++daug)
+    writeData(daug->first,daug->second);
   
 }
 

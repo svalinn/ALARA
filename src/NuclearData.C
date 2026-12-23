@@ -437,6 +437,17 @@ void NuclearData::setData(int numRxns, float* radE, int* daugKza,
        paths[nPaths][nGroups] = totalXSection[nGroups];
     }
 
+  /* In reverse mode, D is not the total of all paths, so the last
+     entry of that total has not been set yet.  Set it to the total
+     of the decay entries, so that sortData() can tell whether there
+     are any decay reactions to sort. */
+  if (D != paths[nPaths])
+    {
+      paths[nPaths][nGroups] = 0;
+      for (rxnNum=0;rxnNum<nPaths;rxnNum++)
+	paths[nPaths][nGroups] += paths[rxnNum][nGroups];
+    }
+
   if (totalRxnNum>-1)
     {
       /* make sure that the decay constant is copied */

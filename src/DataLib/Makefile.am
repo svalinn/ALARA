@@ -4,8 +4,8 @@ AM_CPPFLAGS = -I$(top_srcdir)/src
 
 noinst_LIBRARIES = libDataLib.a
 
-libDataLib_a_SOURCES = DataLib.C ADJLib.C  ALARALib.C  DaugItem.C  LibIdx.C 	\
-	ParItem.C ASCIILib.C EAFLib.C IEAFLib.C FEINDLib.C FEIND.cpp  	\
+libDataLib_a_SOURCES = DataLib.C ADJLib.C  ALARALib.C  LibIdx.C 	\
+	ASCIILib.C EAFLib.C IEAFLib.C FEINDLib.C FEIND.cpp  	\
 	Parent.cpp  RamLib.cpp XSec.cpp Cinder.cpp  DecayEndf6.cpp  	\
 	Eaf41.cpp  EndfIeaf.cpp Exception.cpp ExEmptyXSec.cpp  	\
 	ExFormat.cpp ExXsecSize.cpp ExDecayMode.cpp  		\

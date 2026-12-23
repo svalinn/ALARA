@@ -105,6 +105,9 @@ PulseHistory::PulseHistory(PulseHistory* hist1, double delay,
   if (delay>0)
     delayLvl = 1;
 
+  /* a merged history has no name */
+  histName = NULL;
+
   nLevels = hist1Lvls + hist2Lvls + delayLvl;
   
   if (hist1 != NULL)
@@ -161,8 +164,17 @@ PulseHistory& PulseHistory::operator=(const PulseHistory &p)
   nLevels = p.nLevels;
   setCode = p.setCode;
 
-  delete nPulse;
-  delete td;
+  delete [] histName;
+  histName = NULL;
+  if (p.histName != NULL)
+    {
+      histName = new char[strlen(p.histName) + 1];
+      memCheck(histName, "PulseHistory::operator=(...): histName");
+      strcpy(histName, p.histName);
+    }
+
+  delete [] nPulse;
+  delete [] td;
   delete [] D;
 
   nPulse = NULL;

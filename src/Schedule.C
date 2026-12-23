@@ -46,7 +46,7 @@ Schedule::Schedule(const char* name) : calcSched(NULL)
 /** This constructor is identical to default constructor.  Therefore,
     the name is copied, but the itemList and subsequent list item
     'next' are not.  The 'usedAsSub' variable is specially copied. */
-Schedule::Schedule(const Schedule &s)
+Schedule::Schedule(const Schedule &s) : calcSched(NULL)
 {
   schedName = NULL;
   if (s.schedName != NULL)
@@ -65,12 +65,15 @@ Schedule::Schedule(const Schedule &s)
 }
 
 
-/** Destructor deletes space for 'schedName', deletes itemList
-    and then destroys list of Schedules by deleting 'next'. */
+/** Destructor deletes space for 'schedName', deletes itemList and
+    'calcSched' (for the top schedule, this is the topSchedule
+    returned by makeSchedules()), and then destroys list of Schedules
+    by deleting 'next'. */
 Schedule::~Schedule()
 {
   delete[] schedName; 
   delete itemListHead; 
+  delete calcSched; 
   delete next; 
   next = NULL;
 }
@@ -87,7 +90,7 @@ Schedule& Schedule::operator=(const Schedule &s)
 {
   if (this == &s)
     return *this;
-
+  delete[] schedName;
   schedName = NULL;
   if (s.schedName != NULL)
     {

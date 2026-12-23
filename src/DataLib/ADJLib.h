@@ -51,106 +51,27 @@ DATALIB_ALARAJOY 8     ajoy     A hybrid data library following the formatting
 #include "ALARALib.h"
 
 
+#include <map>
+#include <vector>
+
 class ADJLib : public ALARALib
 {
 protected:
+  /// The reactions that produce one daughter isotope: the isotope ID
+  /// of each parent, mapped to the binary library offset of that
+  /// reaction in the forward library.  Only the first reaction found
+  /// for each parent is kept.
+  typedef std::map<int,long> ParentRxns;
 
-  /// This class is only used as linked list structure internal to 
-  /// the ADJLib class for performing reverse calculations.
-  /** Each item in this list describes a reaction product.  The description
-      is nothing more than a the isotope ID of the daughter and a linked list
-      of reactions parents and library offsets that create this daughter. */
-  class DaugItem
-    {
-    protected:
+  /// Every daughter isotope in the forward library, mapped to the
+  /// reactions that produce it.  Both levels are ordered by isotope ID.
+  std::map<int,ParentRxns> daugList;
 
-      /// This class is only used as a linked list structure internal
-      /// to the ADJLib::DaugItem class for reverse calculations.
-      /** Each item in this list describes a reaction that produces this
-	  daughter isotope.  The description includes the ID of the parent
-	  isotope and the binary library offset of the reaction in the
-	  forward library */
-      class ParItem
-	{
-	protected:
-	  /// Isotope ID of parent
-	  int kza;
-
-	  /// Binary library offset in forward library for this reaction
-	  long offset;
-	  
-	  /// Pointer to next item in linked list
-	  ParItem* next;
-
-	  /// Internal constructor used to insert list items
-	  ParItem(const ParItem* cpyPtr);
-
-	public:
-	  /// Primary constructor
-	  ParItem(const int parKza, const long rxnOffset);
-
-	  /// Used to add/insert another item into the linked list
-	  void add(const int parKza, const long rxnOffset);
-
-	  /// Return the number of items in this linked list
-	  int count();
-
-	  /// Inline function to return a pointer to the next item in the list
-	  ParItem* advance();
-
-	  /// Inline function to return ID of a given list item
-	  int getKza();
-
-	  /// Inline function to return the offset of a given list item
-	  long getOffset();
-	};
-
-      /// Pointer to head of list of parents/reactions
-      ParItem* parList;
-
-      /// Pointer to current parent/reaction
-      ParItem* current;
-      
-      /// ID of daughter isotope
-      int kza;
-
-      /// Pointer to next item in linked list
-      DaugItem *next;
-
-      /// Internal constructor used to insert list items
-      DaugItem(DaugItem* cpyPtr);
-
-    public:
-      /// Standard constuctor
-      DaugItem(const int addKza, const int parKza, const long rxnOffset);
-
-      /// Used to add/insert daughter or add to existing parent list
-      void add(const int addKza, const int parKza, const long rxnOffset);
-
-      /// Return the number of items in this linked list
-      int count();
-
-      /// Get the parent ID and binary library offset of the next reaction
-      long getNextReaction(int& parKza);
-
-      /// Inline function to return next list item
-      inline DaugItem* advance();
-
-      /// Inline function to return daughter isotope ID
-      inline int getKza();
-
-      /// Inline function to return number of items in parent list
-      inline int countRxns();
-    };
-  
-  /// Main list of daughters in this ADJLib
-  DaugItem* daugList;
-  
   /// Standard C file pointer to binary library
   FILE* normBinLib;
 
-  /// Pointer to array with total production cross-section from all reactions
-  float *totalXSection;
+  /// Total production cross-section from all reactions
+  std::vector<float> totalXSection;
 
   /// Average decay energies for alpha, beta, & gamma
   float E[3];
@@ -158,8 +79,8 @@ protected:
   /// Half-life in seconds
   float thalf;
 
-  /// Pointer to array with cross-section data
-  float *xSection;
+  /// Cross-section data
+  std::vector<float> xSection;
 
   /// String representation of particles emitted from reaction
   char emitted[32];
@@ -170,8 +91,8 @@ protected:
   ///
   void getForwardData(int);
 
-  ///
-  void writeData(DaugItem*);
+  /// Write the entry for one daughter isotope and its reactions
+  void writeData(int, const ParentRxns&);
 
   ///
   void build();
@@ -183,49 +104,6 @@ public:
   
 };
 
-
-
-inline
-ADJLib::DaugItem* ADJLib::DaugItem::advance()
-{
-  return next;
-}
-
-inline
-int ADJLib::DaugItem::getKza()
-{
-  return kza;
-}
-
-inline
-int ADJLib::DaugItem::countRxns()
-{
-  return parList->count();
-}
-
-/// Inline function to return a pointer to the next item in the list
-inline
-ADJLib::DaugItem::ParItem* ADJLib::DaugItem::ParItem::advance()
-{
-  return next;
-}
-
-/// Inline function to return ID of a given list item
-inline
-int ADJLib::DaugItem::ParItem::getKza()
-{
-  return kza;
-}
-
-/// Inline function to return the offset of a given list item
-inline
-long ADJLib::DaugItem::ParItem::getOffset()
-{
-  return offset;
-}
-
-
-  
 #endif
 
 

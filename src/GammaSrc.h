@@ -38,7 +38,9 @@ protected:
   double height;
   char media;
   float detvolume; // detector volume
-  VectorCache gammaMultCache;
+  /// Gamma source multipliers by group for each isotope, filled once
+  /// per isotope.  An empty vector means the isotope has no gamma data.
+  std::map<int,std::vector<double> > gammaMultCache;
 
   int findGroup(float);
   double subIntegral(int,int,float*,float*,double,double);

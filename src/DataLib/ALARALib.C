@@ -264,8 +264,10 @@ void ALARALib::writeHead(int readNGrps, float *grpBnds, float *grpWeights)
   /* save place for offset of index */
   offset += fwrite(&offset,SLONG,1,binLib)*SLONG;
 
-  /* save place for number of parents */
-  offset += fwrite(&nParents,SLONG,1,binLib)*SLONG;
+  /* save place for number of parents: an 8-byte slot, of which
+     close() fills in the first SINT bytes */
+  long nParentsSlot = 0;
+  offset += fwrite(&nParentsSlot,SLONG,1,binLib)*SLONG;
 
   /* write number of neutron groups */
   offset += fwrite(&nGroups,SINT,1,binLib)*SINT;

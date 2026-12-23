@@ -85,6 +85,10 @@ protected:
   /** Once all the items in this schedule have been applied,
       the whole result will be repeated ("pulsed") with this history. */
   PulseHistory* history;
+
+  /// TRUE if this object created 'history' (in collapse()) and must
+  /// delete it; FALSE if 'history' belongs to a History object.
+  bool ownsHistory;
   
   /// This is the delay following this schedule.
   /** After the all the operational items have been applied and the 
@@ -112,6 +116,11 @@ protected:
   /// calcSchedule::nItems pointers.
   calcSchedule** subSched;
 
+  /// TRUE if the objects pointed to by 'subSched' belong to this
+  /// object.  It is FALSE for a sub-schedule item, whose only element
+  /// points to the calcSchedule belonging to another Schedule object.
+  bool ownsSubScheds;
+
 public:
   /// Default Constructor, when called with no arguments
   calcSchedule(int numItems = -1);
@@ -125,8 +134,9 @@ public:
   /// This constructor creates a new sub-schedule schedule.
   calcSchedule(double, History*, calcSchedule* );
 
-  /// Inline destructor
-  ~calcSchedule();
+  /// Destructor: see calcSchedule.C.  Virtual, because the topSchedule is deleted through the
+  /// calcSchedule pointer that Schedule::calcSched holds.
+  virtual ~calcSchedule();
 
   /// Overloaded assignment operator
   calcSchedule& operator=(const calcSchedule&);
