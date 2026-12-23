@@ -83,6 +83,7 @@ extern const char* SYMBOLS;
 
 extern int verb_level;
 extern int debug_level;
+extern int gasTotals;
 
 // Avagadros number
 #define AVAGADRO 6.02e23

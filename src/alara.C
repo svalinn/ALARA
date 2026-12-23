@@ -7,6 +7,7 @@
 #include "Result.h"
 
 int chainCode = 0;
+int gasTotals = TRUE; 
 
 /*!  
  This list of elemental symbols is specially formatted to be used for
@@ -25,7 +26,7 @@ pu am cm bk cf es fm md no lr ";
  command-line option is used, or when -h is used.
 */
 static const char *helpmsg="\
-usage: %s [-h] [-r] [-t <tree_filename>] [-V] [-v <n>] [-o <output_filename>] [<input_filename>] \n\
+usage: %s [-h] [-r] [-t <tree_filename>] [-V] [-v <n>] [-o <output_filename>] [-X] [<input_filename>] \n\
 \t -h                 Show this message\n\
 \t -c                 Option to only calculate chains and skip post-processing\n\
 \t -r                 \"Restart\" option to skip chain calculation and only post-process\n\
@@ -33,6 +34,7 @@ usage: %s [-h] [-r] [-t <tree_filename>] [-V] [-v <n>] [-o <output_filename>] [<
 \t -V                 Show version\n\
 \t -v <n>             Set verbosity level\n\
 \t -o <output_filename>  Name of file in which output is written (optional)\n\
+\t -X                 Convert data library without gas total reactions (MTs 203-207). Only for data conversion step.\n\
 \t <input_filename>   Name of input file\n\
 See Users' Guide for more info.\n\
 (http://alara.engr.wisc.edu/)\n";
@@ -163,6 +165,17 @@ int main(int argc, char *argv[])
 
 		argNum += used_args;
 		break;
+	
+	case 'X':
+		  verbose(
+			0, (
+				"Producing DataLibrary without (n,X[gas]) "
+				"total reactions (MTs 203-207)"
+			)
+		  );
+		  gasTotals = FALSE;
+		  argNum ++;
+		  break;
 
 	case 'h':
 	  verbose(-1,helpmsg,argv[0]);
