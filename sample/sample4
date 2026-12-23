@@ -22,6 +22,14 @@ mat_loading
         LIQUID_WALL             wall
 end
 
+## Solve only the zones that contain material.  SOURCE_REGION is not
+## listed, so it is treated as void, which it already is: results are
+## unchanged, but this exercises the solve_zones input.
+solve_zones
+        HOHLRAUM_WALL
+        LIQUID_WALL
+end
+
 mixture target
         material SS-304       1         1.0
 end

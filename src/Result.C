@@ -317,7 +317,8 @@ void Result::write(int response, int targetKza, Mixture *mixPtr,
   std::vector<std::string> coolTimesList;
   double preIrradTotal = 0.0;
   
-  /* initialize the total array */
+  /* initialize the total array, releasing any array from a previous call */
+  delete[] total;
   total = new double[nResults];
 
   for (resNum=0;resNum<nResults;resNum++)

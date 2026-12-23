@@ -119,8 +119,8 @@ protected:
   /// initializing the 'flux' list.
   void init();
   
-  /// This function is called by the destructor and the assignment
-  /// operator to delete the storage for 'zoneName', delete the
+  /// This function is called by the destructor to delete the
+  /// storage for 'zoneName', delete the
   /// 'flux' and 'results' lists, and delete the 'schedT' storage.
   void deinit();
   
@@ -132,8 +132,9 @@ public:
   /// lists - called from Volume::calculate(...).  
   Volume(double, Loading*);
 
-  /// Copy constructor
-  Volume(const Volume&);
+  /// Copying is disabled: a Volume owns arrays and lists that must not
+  /// be shared between two objects, and nothing needs to copy one.
+  Volume(const Volume&) = delete;
 
   // NEED COMMENT
   Volume(Root*,topSchedule*);
@@ -142,8 +143,8 @@ public:
   /// by deleting 'next'.
   ~Volume();
 
-  /// Overloaded assignment operator
-  Volume& operator=(const Volume&);
+  /// Assignment is disabled for the same reason as copying.
+  Volume& operator=(const Volume&) = delete;
   
   /// This function reads a whole list of intervals from the input file
   /// attached to the passed stream reference.

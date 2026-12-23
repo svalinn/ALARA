@@ -20,6 +20,12 @@ mat_loading
 	outer_zone  void
 end
 
+## Skip a zone.  outer_zone is already void, so skipping it does not
+## change any results; this exercises the skip_zones input.
+skip_zones
+	outer_zone
+end
+
 material_lib data/sampleMatlib
 element_lib  data/myElelib
 

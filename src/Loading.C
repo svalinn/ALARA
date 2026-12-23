@@ -121,8 +121,8 @@ Loading& Loading::operator=(const Loading &l)
   mixPtr = l.mixPtr;
   userVol = l.userVol;
   userVolFlag = l.userVolFlag; 
-  delete zoneName;
-  delete mixName;
+  delete[] zoneName;
+  delete[] mixName;
 
   zoneName = NULL;
   mixName = NULL;
@@ -146,7 +146,7 @@ Loading& Loading::operator=(const Loading &l)
   delete [] outputList;
   outputList = NULL;
 
-  delete total;
+  delete[] total;
   total = NULL;
 
   return *this;
@@ -264,7 +264,7 @@ void Loading::xCheck(Mixture *mixListHead, Loading *solveList, Loading *skipList
       if ( ( solveList->nonEmpty() && solveList->findZone(ptr->zoneName)==NULL ) 
 	   || skipList->findZone(ptr->zoneName)!=NULL )
 	{
-	  delete ptr->mixName;
+	  delete[] ptr->mixName;
 	  ptr->mixName = new char[5];
 	  strcpy(ptr->mixName,"void");
 	}

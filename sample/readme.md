@@ -54,11 +54,13 @@ constituents of each material.
 ## sample4
 
 This sample file adds complexity, and includes:
-* cylindrical geometry
+* spherical geometry
 * consisting of three zones
 * each containing a single interval
 * each of which has a mixture of materials
 * including one marked as `void`
+* with only the two non-`void` zones listed in `solve_zones`, which leaves the
+  results unchanged but exercises that input
 * with those materials and elements defined in the provided material and element
   libraries
 
@@ -140,6 +142,8 @@ focus on different ways to estimate the biological dose.
 * with 2 zones
 * with 3 and 1 intervals, respectively
 * each zone has a different mixture, including one as `void`
+* the `void` zone is also listed in `skip_zones`, which leaves the results
+  unchanged but exercises that input
 * the mixture defined with elements from the element library
 
 The flux is read from `fluxin` and not scaled, but the first entry is skipped
