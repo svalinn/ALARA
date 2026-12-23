@@ -59,6 +59,8 @@ This sample file adds complexity, and includes:
 * each containing a single interval
 * each of which has a mixture of materials
 * including one marked as `void`
+* with only the two non-`void` zones listed in `solve_zones`, which leaves the
+  results unchanged but exercises that input
 * with those materials and elements defined in the provided material and element
   libraries
 

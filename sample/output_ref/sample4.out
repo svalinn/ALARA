@@ -7,6 +7,7 @@ Starting problem input processing.
 		Set geometry type: spherical.
 		Reading zone boundaries for Dimension r:
 		Reading the material loading for this problem.
+		Reading the zones to solve/skip for this problem.
 		Reading constituent list for Mixture target with constituents:
 		Reading constituent list for Mixture wall with constituents:
 		Opened material library ./data/sampleMatlib
