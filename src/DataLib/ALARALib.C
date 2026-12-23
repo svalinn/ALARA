@@ -361,23 +361,32 @@ void ALARALib::writeGammaData(int kza, int numSpec, int *numDisc, int *nIntReg,
       tmpIdx << "\t" << numDisc[specNum] << "\t" << nIntReg[specNum]
 	     << "\t" << nPnts[specNum] << "\t" << offset << endl;
       
+      /* An empty part of a spectrum may have a NULL array: write
+	 nothing rather than pass NULL to fwrite (undefined behavior) */
+
       /* gamma Energies */
-      offset+=fwrite(discGammaE[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
+      if (numDisc[specNum] > 0)
+	offset+=fwrite(discGammaE[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
       delete[] discGammaE[specNum];
       /* gamma Intensities */
-      offset+=fwrite(discGammaI[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
+      if (numDisc[specNum] > 0)
+	offset+=fwrite(discGammaI[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
       delete[] discGammaI[specNum];
       /* interpolation region boundaries */
-      offset+=fwrite(intRegB[specNum],SINT,nIntReg[specNum],binLib)*SINT;
+      if (nIntReg[specNum] > 0)
+	offset+=fwrite(intRegB[specNum],SINT,nIntReg[specNum],binLib)*SINT;
       delete[] intRegB[specNum];
       /* interpolation region types */
-      offset+=fwrite(intRegT[specNum],SINT,nIntReg[specNum],binLib)*SINT;
+      if (nIntReg[specNum] > 0)
+	offset+=fwrite(intRegT[specNum],SINT,nIntReg[specNum],binLib)*SINT;
       delete[] intRegT[specNum];
       /* interpolation gamma Energies */
-      offset+=fwrite(contX[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
+      if (nPnts[specNum] > 0)
+	offset+=fwrite(contX[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
       delete[] contX[specNum];
       /* interpolation gamma Intensities */
-      offset+=fwrite(contY[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
+      if (nPnts[specNum] > 0)
+	offset+=fwrite(contY[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
       delete[] contY[specNum];
     }
   
