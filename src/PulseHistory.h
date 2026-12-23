@@ -60,7 +60,8 @@ public:
     { 
       delete [] td; 
       delete [] nPulse; 
-      delete [] D; };
+      delete [] D;
+      delete [] histName; };
 
   /// Overloaded assignment operator
   PulseHistory& operator=(const PulseHistory&);

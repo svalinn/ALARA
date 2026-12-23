@@ -30,6 +30,8 @@ calcSchedule::calcSchedule(int numItems)
 {
   setCode = 0;
   history = NULL;
+  ownsHistory = false;
+  ownsSubScheds = true;
   delay = 0;
   fluxCode = -1;
   opTime = 0;
@@ -58,10 +60,20 @@ calcSchedule::calcSchedule(const calcSchedule& c)
   
   delay = c.delay;
   D = c.D;
+  /* a history that the original owns is copied, so that each object
+     owns its own */
+  ownsHistory = c.ownsHistory;
   history = c.history;
+  if (ownsHistory)
+    {
+      history = new PulseHistory(*c.history);
+      memCheck(history,"calcSchedule::calcSchedule(...) copy constructor: history");
+    }
 
   opTime = c.opTime;
   fluxCode = c.fluxCode;
+  ownsSubScheds = c.ownsSubScheds;
+  subSched = NULL;
   
   if (nItems>0)
     {  
@@ -85,11 +97,11 @@ calcSchedule::calcSchedule(double td, double pulseTime, History* hist,
 
   delay = td;
   history = hist->getCalcHist();
-
+  ownsHistory = false;
   opTime = pulseTime;
   fluxCode = fluxNum;
-
   subSched = NULL;
+  ownsSubScheds = true;
 
 }
 
@@ -104,29 +116,31 @@ calcSchedule::calcSchedule(double td, History* hist, calcSchedule* schedItem)
 
   delay = td;
   history = hist->getCalcHist();
-
+  ownsHistory = false;
   opTime = -1;
   fluxCode = -1;
-
   subSched = new calcSchedule*[1];
   memCheck(subSched,"calcSchedule::calcSchedule(...) constructor: subSched");
-
+  /* schedItem belongs to the Schedule object it was made for */
   subSched[0] = schedItem;
+  ownsSubScheds = false;
 
 }
 
-/** Deletes the storage for 'subSched' pointers but not the objects
-    that they point to!  This does not destroy the entire 
-    hierarchy. */
+/** Deletes the storage for 'subSched' pointers, the objects they
+    point to if this object owns them (see 'ownsSubScheds'), and
+    'history' if this object owns it (see 'ownsHistory'). */
 calcSchedule::~calcSchedule()
 {
   int itemNum;
 
-  if (nItems>0)
+  if (ownsSubScheds)
     for (itemNum=0;itemNum<nItems;itemNum++)
       delete subSched[itemNum];
-
   delete[] subSched;
+
+  if (ownsHistory)
+    delete history;
 }
 
 /** The correct implementation of this operator must ensure that
@@ -143,15 +157,24 @@ calcSchedule& calcSchedule::operator=(const calcSchedule& c)
 
   delay = c.delay;
   D = c.D;
+  if (ownsHistory)
+    delete history;
+  ownsHistory = c.ownsHistory;
   history = c.history;
-
+  if (ownsHistory)
+    {
+      history = new PulseHistory(*c.history);
+      memCheck(history,"calcSchedule::operator=(...): history");
+    }
   opTime = c.opTime;
   fluxCode = c.fluxCode;
 
-  while (nItems-->0)
-    delete subSched[nItems];
-  delete subSched;
+  if (ownsSubScheds)
+    while (nItems-->0)
+      delete subSched[nItems];
+  delete[] subSched;
   subSched = NULL;
+  ownsSubScheds = c.ownsSubScheds;
 
   nItems = c.nItems;
   
@@ -188,18 +211,32 @@ void calcSchedule::collapse()
     {
       verbose(4,"Collapsing this schedule with sub-schedule with %d items.",
 	      subSched[0]->nItems);
-      nItems = subSched[0]->nItems;
-      history = new PulseHistory(subSched[0]->history,subSched[0]->delay,
-				 history);
-      memCheck(history,"calcSchedule::collapse(...): history");
-      opTime = subSched[0]->opTime;
-      fluxCode = subSched[0]->fluxCode;
-      calcSchedule **tmp = subSched;
-      subSched = tmp[0]->subSched;
-      tmp[0]->subSched = NULL;
-      tmp[0]->nItems = 0;
+      calcSchedule *sub = subSched[0];
+      nItems = sub->nItems;
+      PulseHistory *merged = new PulseHistory(sub->history,sub->delay,
+					      history);
+      memCheck(merged,"calcSchedule::collapse(...): history");
+      /* the merged history copies what it needs, so the old one can go */
+      if (ownsHistory)
+	delete history;
+      history = merged;
+      ownsHistory = true;
+      opTime = sub->opTime;
+      fluxCode = sub->fluxCode;
 
+      /* take over the sub-schedule's items, and their ownership */
+      bool ownedSub = ownsSubScheds;
+      calcSchedule **tmp = subSched;
+      subSched = sub->subSched;
+      ownsSubScheds = sub->ownsSubScheds;
+      sub->subSched = NULL;
+      sub->nItems = 0;
       delete[] tmp;
+
+      /* the now-empty sub-schedule is deleted if it was ours; otherwise
+	 it belongs to a Schedule object */
+      if (ownedSub)
+	delete sub;
 
     }
 
