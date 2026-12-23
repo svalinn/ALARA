@@ -56,20 +56,20 @@ jobs:
               -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
             make -j 8 alara
 
-        # Any AddressSanitizer error makes ALARA exit non-zero, which fails the
-        # sample run. Leak detection is off until the known leaks are fixed.
+        # Any AddressSanitizer error or memory leak makes ALARA exit non-zero,
+        # which fails the sample run.
         - name: Run samples under sanitizers
           env:
             ALARA: ${{ github.workspace }}/bld-san/src/alara
-            ASAN_OPTIONS: detect_leaks=0
+            ASAN_OPTIONS: detect_leaks=1
           run: sample/run_samples.sh
 
         - name: Report sanitizer findings
           if: ${{ !cancelled() }}
           working-directory: sample
           run: |
-            if grep -q "runtime error\|ERROR: AddressSanitizer" output/*.out; then
-              grep -h "runtime error\|ERROR: AddressSanitizer" output/*.out | sort | uniq -c
+            if grep -q "runtime error\|ERROR: AddressSanitizer\|ERROR: LeakSanitizer" output/*.out; then
+              grep -h "runtime error\|ERROR: AddressSanitizer\|ERROR: LeakSanitizer" output/*.out | sort | uniq -c
             else
               echo "No sanitizer findings"
             fi
