@@ -361,32 +361,33 @@ void ALARALib::writeGammaData(int kza, int numSpec, int *numDisc, int *nIntReg,
       tmpIdx << "\t" << numDisc[specNum] << "\t" << nIntReg[specNum]
 	     << "\t" << nPnts[specNum] << "\t" << offset << endl;
       
-      /* An empty part of a spectrum may have a NULL array: write
+      /* An empty part of a spectrum may have NULL arrays: write
 	 nothing rather than pass NULL to fwrite (undefined behavior) */
 
-      /* gamma Energies */
+      /* discrete gamma energies and intensities */
       if (numDisc[specNum] > 0)
-	offset+=fwrite(discGammaE[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
+	{
+	  offset+=fwrite(discGammaE[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
+	  offset+=fwrite(discGammaI[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
+	}
+      /* interpolation region boundaries and types */
+      if (nIntReg[specNum] > 0)
+	{
+	  offset+=fwrite(intRegB[specNum],SINT,nIntReg[specNum],binLib)*SINT;
+	  offset+=fwrite(intRegT[specNum],SINT,nIntReg[specNum],binLib)*SINT;
+	}
+      /* interpolation gamma energies and intensities */
+      if (nPnts[specNum] > 0)
+	{
+	  offset+=fwrite(contX[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
+	  offset+=fwrite(contY[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
+	}
+
       delete[] discGammaE[specNum];
-      /* gamma Intensities */
-      if (numDisc[specNum] > 0)
-	offset+=fwrite(discGammaI[specNum],SFLOAT,numDisc[specNum],binLib)*SFLOAT;
       delete[] discGammaI[specNum];
-      /* interpolation region boundaries */
-      if (nIntReg[specNum] > 0)
-	offset+=fwrite(intRegB[specNum],SINT,nIntReg[specNum],binLib)*SINT;
       delete[] intRegB[specNum];
-      /* interpolation region types */
-      if (nIntReg[specNum] > 0)
-	offset+=fwrite(intRegT[specNum],SINT,nIntReg[specNum],binLib)*SINT;
       delete[] intRegT[specNum];
-      /* interpolation gamma Energies */
-      if (nPnts[specNum] > 0)
-	offset+=fwrite(contX[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
       delete[] contX[specNum];
-      /* interpolation gamma Intensities */
-      if (nPnts[specNum] > 0)
-	offset+=fwrite(contY[specNum],SFLOAT,nPnts[specNum],binLib)*SFLOAT;
       delete[] contY[specNum];
     }
   
