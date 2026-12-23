@@ -46,7 +46,9 @@ ADJLib::ADJLib(char* fname, char* adjLibName) :
 
 void ADJLib::copyHead()
 {
-  float *grpBnds, *grpWeights;
+  /* flags in the library that say whether group boundaries and group
+     weights follow (ALARALib::writeHead() writes them as SINT) */
+  int hasGrpBnds, hasGrpWeights;
 
   /* initialize these values for new library */
   offset = 0;
@@ -55,8 +57,10 @@ void ADJLib::copyHead()
   /* save place for offset of index */
   offset += fwrite(&offset,SLONG,1,binLib)*SLONG;
 
-  /* save place for number of parents */
-  offset += fwrite(&nParents,SLONG,1,binLib)*SLONG;
+  /* save place for number of parents: an 8-byte slot, of which
+     close() fills in the first SINT bytes */
+  long nParentsSlot = 0;
+  offset += fwrite(&nParentsSlot,SLONG,1,binLib)*SLONG;
 
   /* write number of neutron groups */
   offset += fwrite(&nGroups,SINT,1,binLib)*SINT;
@@ -66,31 +70,27 @@ void ADJLib::copyHead()
   fseek(normBinLib,offset,SEEK_SET);
 
   /* read and write grpBnds flag */
-  fread(&grpBnds,SINT,1,normBinLib);
+  fread(&hasGrpBnds,SINT,1,normBinLib);
   tmpIdx << -1 << "\t" << offset << endl;
-  offset += fwrite(&grpBnds,SINT,1,binLib)*SINT;
+  offset += fwrite(&hasGrpBnds,SINT,1,binLib)*SINT;
   /* read and write grpBnds data */
-  if (grpBnds != NULL)
+  if (hasGrpBnds != 0)
     {
-      grpBnds = new float[nGroups+1];
-      fread(grpBnds,SFLOAT,nGroups+1,normBinLib);
-      offset += fwrite(grpBnds,SFLOAT,nGroups+1,binLib)*SFLOAT;
-      delete grpBnds;
-      grpBnds = NULL;
+      std::vector<float> grpBnds(nGroups+1);
+      fread(grpBnds.data(),SFLOAT,nGroups+1,normBinLib);
+      offset += fwrite(grpBnds.data(),SFLOAT,nGroups+1,binLib)*SFLOAT;
     }
 
   /* read and write grpWeights flag */
-  fread(&grpWeights,SINT,1,normBinLib);
+  fread(&hasGrpWeights,SINT,1,normBinLib);
   tmpIdx << 0 << "\t" << offset << endl;
-  offset += fwrite(&grpWeights,SINT,1,binLib)*SINT;
+  offset += fwrite(&hasGrpWeights,SINT,1,binLib)*SINT;
   /* read and write grpWeights data */
-  if (grpWeights != NULL)
+  if (hasGrpWeights != 0)
     {
-      grpWeights = new float[nGroups];
-      fread(grpWeights,SFLOAT,nGroups,normBinLib);
-      offset += fwrite(grpWeights,SFLOAT,nGroups,binLib)*SFLOAT;
-      delete grpWeights;
-      grpWeights = NULL;
+      std::vector<float> grpWeights(nGroups);
+      fread(grpWeights.data(),SFLOAT,nGroups,normBinLib);
+      offset += fwrite(grpWeights.data(),SFLOAT,nGroups,binLib)*SFLOAT;
     }
 
   debug(4,"Copied header info.");
