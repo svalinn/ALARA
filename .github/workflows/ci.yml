@@ -52,12 +52,12 @@ jobs:
             mkdir bld-san
             cd bld-san
             cmake ../ -DCMAKE_BUILD_TYPE=Debug \
-              -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+              -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer" \
               -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
             make -j 8 alara
 
-        # Any AddressSanitizer error or memory leak makes ALARA exit non-zero,
-        # which fails the sample run.
+        # Any AddressSanitizer error, memory leak or undefined behavior makes
+        # ALARA exit non-zero, which fails the sample run.
         - name: Run samples under sanitizers
           env:
             ALARA: ${{ github.workspace }}/bld-san/src/alara
