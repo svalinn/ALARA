@@ -630,6 +630,8 @@ void Result::setNorm(double passedActMult, int normType)
 void Result::setReminderStr(char *buffer)
 {
 
+  /* release the string from any previous call */
+  delete[] outReminderStr;
   outReminderStr = new char[strlen(buffer)+1];
 
   strcpy(outReminderStr,buffer);
