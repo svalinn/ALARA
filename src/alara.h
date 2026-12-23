@@ -28,7 +28,6 @@
 /* TO DO: Come see me next week  Why won't it compile?!?!?*/
 
 typedef std::map<int,double,std::less<int> > DataCache;
-typedef std::map<int,double*,std::less<int> > VectorCache;
 typedef std::map<int, double*, std::less<int> > TempLibType;
 
 /* import std::istream, std::ofstream since alternative implmentations

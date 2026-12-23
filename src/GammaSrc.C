@@ -27,6 +27,7 @@ GammaSrc::GammaSrc(istream& input, int inGammaType)
   dataLib = NULL;
   gammaAttenCoef = NULL;
   intervalptr = NULL; 
+  fileName = NULL;
   integrate_energy = false;
 
   /* get gamma library filename */
@@ -271,11 +272,8 @@ void GammaSrc::initAdjointDose(istream& input)
 GammaSrc::~GammaSrc()
 {
 
-  /* empty VectorCache */
-  /* foreach entry in cache... */
-  /* delete vector pointed to by entry */
-
   delete dataLib;
+  delete[] fileName;
   delete[] grpBnds;
   delete intervalptr;
 
@@ -588,14 +586,12 @@ void GammaSrc::setData(int kza, int numSpec,
 {
 
   int specNum, gammaNum, gNum, pntNum, regNum;
-  double *gammaMult = NULL;
+  std::vector<double> gammaMult;
   double Elo, Ehi, interpFrac;
   const double doseConvConst = 5.76e-10;
   if (numSpec > 0)
     {
-        gammaMult = new double[nGroups];
-        for (gNum=0;gNum<nGroups;gNum++)
-	  gammaMult[gNum] = 0.0;
+        gammaMult.assign(nGroups,0.0);
       
 
       contactDose = 0.0;
@@ -735,7 +731,12 @@ void GammaSrc::setData(int kza, int numSpec,
 	    }
 	}
 
-        gammaMultCache[kza] = gammaMult;
+        /* cache the multipliers the first time they are found for this
+           isotope; never replace them, since a pointer to them may
+           already be in use (see getGammaMult()) */
+        std::vector<double>& cached = gammaMultCache[kza];
+        if (cached.empty())
+          cached.swap(gammaMult);
     }
 
 }
@@ -744,11 +745,14 @@ double* GammaSrc::getGammaMult(int kza)
 {
   if (!gammaMultCache.count(kza))
     {
-      gammaMultCache[kza] = NULL;
+      /* create an empty entry, which setData() fills if there is
+         gamma data for this isotope */
+      gammaMultCache[kza];
       dataLib->readGammaData(kza,this);
     }
 
-  return gammaMultCache[kza];
+  std::vector<double>& mult = gammaMultCache[kza];
+  return mult.empty() ? NULL : mult.data();
 
 }
 
