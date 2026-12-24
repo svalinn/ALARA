@@ -27,15 +27,15 @@ IEAFLib::~IEAFLib()
 
   for (rxnNum=0;rxnNum<MAXIEAFRXNS;rxnNum++)
     {
-      delete xSection[rxnNum];
-      delete emitted[rxnNum];
+      delete[] xSection[rxnNum];
+      delete[] emitted[rxnNum];
     }
-  delete xSection;
-  delete emitted;
-  delete transKza;
+  delete[] xSection;
+  delete[] emitted;
+  delete[] transKza;
 
-  delete decayKza;
-  delete bRatio;
+  delete[] decayKza;
+  delete[] bRatio;
 
   inTrans.close();
   inDecay.close();
@@ -788,15 +788,15 @@ int IEAFLib::getGammaData()
 
   if (numGSpec == 0)
     {
-      delete numDisc;
-      delete nIntReg;
-      delete nPnts;
-      delete discGammaE;
-      delete discGammaI;
-      delete intRegB;
-      delete intRegT;
-      delete contX;
-      delete contY;
+      delete[] numDisc;
+      delete[] nIntReg;
+      delete[] nPnts;
+      delete[] discGammaE;
+      delete[] discGammaI;
+      delete[] intRegB;
+      delete[] intRegT;
+      delete[] contX;
+      delete[] contY;
     }
 
 

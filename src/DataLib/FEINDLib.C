@@ -194,14 +194,14 @@ void FEINDLib::readData(int parent, NuclearData* data)
 
   for (rxnNum=0;rxnNum<nRxns;rxnNum++)
     {
-      delete xSection[rxnNum];
-      delete emitted[rxnNum];
+      delete[] xSection[rxnNum];
+      delete[] emitted[rxnNum];
     }
 
-  delete xSection;
-  delete emitted;
-  delete daughKza;
-  delete totalXSect;
+  delete[] xSection;
+  delete[] emitted;
+  delete[] daughKza;
+  delete[] totalXSect;
 
   xSection = NULL;
   emitted = NULL;
