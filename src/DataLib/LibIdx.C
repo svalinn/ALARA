@@ -119,8 +119,8 @@ ALARALib::LibIdx& ALARALib::LibIdx::operator=(const LibIdx& l)
 
   int parNum;
   
-  delete kza;
-  delete offset;
+  delete[] kza;
+  delete[] offset;
 
   kza = NULL;
   offset = NULL;
